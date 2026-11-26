@@ -94,14 +94,6 @@ The HTML file is intentionally monolithic. All geometry, UI, rendering, and expo
 
 ---
 
-## Hardware
-
-The physical sculpture runs on a custom driver PCB designed in KiCad. It combines an ESP32-C3, a TMC2209 stepper driver with UART control, a 5 V level-shifted LED output and a 9 to 20 V input. The schematic, PCB, Gerbers, BOM and renders are in [hardware/driver-board](hardware/driver-board/).
-
-![Driver board](hardware/driver-board/images/pcb-top.png)
-
----
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
