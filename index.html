@@ -338,12 +338,16 @@ let randUndo = null;
 
 // Chevron swirl: sharp-cornered sibling of the harmonic grating. Each arm spirals out (cSweep
 // degrees of lean) while a triangle wave adds cTeeth hard corners. Unlike sin, the triangle
-// gives genuine points. Vertices land exactly on the tooth peaks so the corners stay sharp.
+// gives genuine points. S is a multiple of 2*teeth, so vertices land exactly on the tooth peaks
+// and the corners stay sharp. m samples per half-tooth (at least 96 per arm, and at most 2 deg of
+// turn per segment) keep the runs between corners smooth arcs instead of a few long straight
+// segments at the outer radius.
 function genChevron(d, hub, R, intensity){
   const N=Math.max(2,Math.round(d.cN*intensity));
   const teeth=Math.max(1,Math.round(d.cTeeth));
   const amp=d.cAmp*Math.PI/180, sweep=d.cSweep*Math.PI/180;
-  const S=Math.max(8, teeth*8), out=[];
+  const halfTurn=2*amp+sweep/(2*teeth), maxStep=2*Math.PI/180;
+  const m=Math.max(Math.ceil(48/teeth), Math.ceil(halfTurn/maxStep)), S=2*teeth*m, out=[];
   const tri=(x)=>{ x=x-Math.floor(x); return 4*Math.abs(x-0.5)-1; };
   for(let k=0;k<N;k++){
     const base=2*Math.PI*k/N, p=[];
