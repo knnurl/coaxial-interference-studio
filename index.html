@@ -7,6 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<script>
+// Theme before first paint: the saved choice, else the system preference.
+(function(){ var t=null; try{ t=localStorage.getItem('cis-theme'); }catch(e){}
+  if(t!=='dark'&&t!=='light') t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t); })();
+</script>
 <style>
 :root{
   --dark:#141413; --light:#faf9f5; --mid:#b0aea5; --lgray:#e8e6dc;
@@ -56,7 +62,7 @@ canvas{display:block; border-radius:14px}
 .panel>h3 .chip{font-size:10px; color:var(--mid); font-weight:500; text-transform:none; letter-spacing:0}
 .panel .body{padding:6px 13px 13px}
 .panel.collapsed .body{display:none}
-.ctl{margin:11px 0}
+.ctl{margin:7px 0}
 .ctl label{display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#3a3a36}
 .ctl label .v{color:var(--orange); font-weight:600; font-variant-numeric:tabular-nums}
 .ctl input[type=range]{
@@ -81,12 +87,13 @@ canvas{display:block; border-radius:14px}
 .hidden{display:none !important}
 .foot{font-size:11px; color:var(--mid); padding:6px 2px 0}
 .statusbar{position:absolute; left:18px; bottom:14px; font-size:11px; color:var(--mid); background:rgba(255,255,255,.7); padding:6px 10px; border-radius:8px; font-variant-numeric:tabular-nums}
-.ctl-head{display:flex; align-items:center; gap:6px; margin-bottom:7px}
+.ctl-head{display:flex; align-items:center; gap:6px; margin-bottom:3px}
+.ctl-head .numin{padding:3px 6px}
 .ctl-head .nm{font-size:12px; color:#3a3a36; flex:1}
 .numin{width:62px; border:1px solid var(--lgray); border-radius:7px; padding:4px 6px; font-size:12px; color:var(--orange); font-weight:600; font-variant-numeric:tabular-nums; text-align:right}
 .numin:focus{outline:none; border-color:var(--orange)}
 .unit{font-size:10px; color:var(--mid); min-width:22px}
-.lockbtn{display:flex; align-items:center; justify-content:center; width:25px; height:25px; border:1px solid var(--lgray); border-radius:7px; background:#fff; cursor:pointer; color:#cbc9be; padding:0; flex:none}
+.lockbtn{display:flex; align-items:center; justify-content:center; width:23px; height:23px; border:1px solid var(--lgray); border-radius:7px; background:#fff; cursor:pointer; color:#cbc9be; padding:0; flex:none}
 .lockbtn.on{color:var(--orange); border-color:var(--orange); background:#fbeee8}
 .panel>h3>.ttl{flex:1}
 .eye{border:1px solid var(--lgray); background:#fff; border-radius:7px; padding:3px 9px; margin-right:9px; font-size:11px; cursor:pointer; color:var(--green); font-weight:500}
@@ -112,6 +119,26 @@ canvas{display:block; border-radius:14px}
 .tut-foot{display:flex; align-items:center; gap:8px; padding:16px 22px 20px}
 .tut-foot .skip{margin-right:auto; background:none; border:none; color:var(--mid); cursor:pointer; font-size:12px; font-family:'Poppins'}
 .tut-foot .skip:hover{color:var(--dark)}
+/* ---------- dark theme: html[data-theme=dark], set before first paint by the head script ---------- */
+.themebtn{font-family:'Poppins',sans-serif; font-style:normal; font-size:14px; color:var(--dark)}
+html[data-theme=dark]{--dark:#ecebe4; --light:#1b1b19; --mid:#8f8d85; --lgray:#3a3935; --panel:#242421; color-scheme:dark}
+html[data-theme=dark] body{background:linear-gradient(135deg,#1b1b19 0%,#121211 100%)}
+html[data-theme=dark] header{background:rgba(30,30,28,.72)}
+html[data-theme=dark] .btn, html[data-theme=dark] select, html[data-theme=dark] input[type=number],
+html[data-theme=dark] .lockbtn, html[data-theme=dark] .eye, html[data-theme=dark] .help{background:#2c2b28}
+html[data-theme=dark] .btn.primary{background:var(--dark)}
+html[data-theme=dark] .btn.accent{background:var(--orange)}
+html[data-theme=dark] .btn.toggle.on{background:var(--green)}
+html[data-theme=dark] .sidebar{background:#191917}
+html[data-theme=dark] .sidebar::-webkit-scrollbar-thumb{background:#46453f}
+html[data-theme=dark] .panel{border-color:#34332f; box-shadow:none}
+html[data-theme=dark] .ctl label, html[data-theme=dark] .ctl-head .nm, html[data-theme=dark] .tut-body{color:#c9c7bf}
+html[data-theme=dark] .ctl input[type=range]::-webkit-slider-thumb{border-color:#242421}
+html[data-theme=dark] .ctl input[type=range]::-moz-range-thumb{border-color:#242421}
+html[data-theme=dark] .lockbtn{color:#5c5b55}
+html[data-theme=dark] .lockbtn.on{color:var(--orange); background:#3a2a22}
+html[data-theme=dark] .statusbar{background:rgba(30,30,28,.78)}
+html[data-theme=dark] #wrap{box-shadow:0 18px 50px rgba(0,0,0,.55)}
 /* ---------- mobile / narrow screens ---------- */
 /* portrait phones: stack the controls below the disc */
 @media (max-width:820px) and (orientation:portrait){
@@ -178,8 +205,18 @@ canvas{display:block; border-radius:14px}
     <button id="resetSetup" class="btn">Reset</button>
     <input type="file" id="setupFile" accept=".json,application/json" style="display:none">
   </div>
-  <button id="helpBtn" class="help" title="How to use this studio" style="margin-left:auto">?</button>
+  <button id="themeBtn" class="help themebtn" style="margin-left:auto"></button>
+  <button id="helpBtn" class="help" title="How to use this studio">?</button>
 </header>
+<script>
+(function(){ var b=document.getElementById('themeBtn'), root=document.documentElement;
+  function show(){ var dark=root.getAttribute('data-theme')==='dark';
+    b.textContent=dark?'\u2600':'\u263E'; b.title=dark?'Light mode':'Dark mode'; }
+  b.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',t); try{ localStorage.setItem('cis-theme',t); }catch(e){} show(); });
+  show(); })();
+</script>
 
 <div class="main">
   <div class="sidebar" id="sidebar"></div>
@@ -219,7 +256,7 @@ const TUT_STEPS=[
    h:'This studio overlaps <b>two patterned discs</b> spinning opposite ways; where their lines cross, a <span class="accent">moir&eacute;</span> blooms.<br><br>The fastest way in is the <b>Preset</b> menu (highlighted) &mdash; jump between <span class="accent">Moir&eacute; Bloom</span>, Zen Pulse, Stargate, Lace Web and Shimmer to see the range. <b>Pause / Play</b> freezes a frame.<br><br>Want fresh ideas? Hit <b>Randomize</b> &mdash; <b>Seed</b> sets the dice, <b>Undo</b> steps back, and the lock by any slider pins it while the rest shuffles.'},
   {t:'Shape the motion',
    tgt:['#pnl-form-motion'],
-   h:'In <b>Form &amp; motion</b> you set the physical disc: <b>Diameter</b>, <b>Hub mask</b>, the <b>Disc A speed</b> (&minus;15 to +15 rpm, so it can spin backwards) and the <b>B / A ratio</b>.<br><br><b>Calm &harr; Intense</b> scales pattern density on both discs at once. Watch the spacing readout at the bottom of the stage.'},
+   h:'In <b>Form &amp; motion</b> you set the physical disc: <b>Diameter</b>, <b>Hub mask</b>, the <b>Disc A speed</b> (&minus;15 to +15 rpm, so it can spin backwards) and the <b>B / A ratio</b> (&minus;3 to +3: negative reverses Disc B, 0 holds it still).<br><br><b>Calm &harr; Intense</b> scales pattern density on both discs at once. Watch the spacing readout at the bottom of the stage.'},
   {t:'Pick the pattern',
    tgt:['#pnl-disc-a'],
    h:'<b>Disc A</b> is the pattern engine. Pick a base shape: <span class="accent">Superformula rings</span>, <b>Harmonic grating</b>, <b>Spiral</b>, <b>Maurer rose</b> or <b>Phyllotaxis</b>, then tune its own sliders. Type a value, drag, or tap the lock to pin it while you randomize.<br><br><b>Disc B</b> sits just below. Leave it <b>linked</b> to mirror Disc A with a small <b>Detune</b> for travelling moir&eacute;, or make it <b>independent</b> for a different pattern. Turn on <b>Mirror disc B</b> to reflect it across the horizontal, vertical, or point axis &mdash; this creates a <span class="accent">kaleidoscope effect</span> as the two discs counter-rotate. The <b>shown / hidden</b> button on each tab isolates one disc.'},
@@ -896,7 +933,7 @@ const SCHEMA=[
    {scope:'g',key:'hub',label:'Hub mask',type:'range',min:0,max:140,step:2,unit:'mm',rebuild:true},
    {scope:'g',key:'bore',label:'Centre bore (shaft)',type:'range',min:0,max:40,step:0.5,unit:'mm',rebuild:true},
    {scope:'g',key:'rpm',label:'Disc A speed',type:'range',min:-15,max:15,step:0.1,unit:'rpm'},
-   {scope:'g',key:'ratio',label:'Speed ratio B / A',type:'range',min:0.2,max:3,step:0.01,disableIf:()=>P.g.drift},
+   {scope:'g',key:'ratio',label:'Speed ratio B / A',type:'range',min:-3,max:3,step:0.01,disableIf:()=>P.g.drift},
    {scope:'g',key:'drift',label:'Phase relationship',type:'btnpair',off:'Closes (rational)',on:'Drifts (golden)'},
    {scope:'g',key:'counter',label:'Direction',type:'btnpair',off:'Same way',on:'Counter-rotate'},
    {scope:'g',key:'intensity',label:'Calm  <>  Intense',type:'range',min:0.4,max:2.2,step:0.05,rebuild:true},

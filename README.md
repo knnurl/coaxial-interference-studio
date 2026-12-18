@@ -22,7 +22,7 @@ Built for designing laser-cut acrylic discs that mount on a shared axis and spin
 
 **Live animation**
 - Adjustable RPM (-15 to +15, so each disc can spin either direction)
-- Configurable speed ratio B/A; golden ratio drift mode for never-repeating phase
+- Speed ratio B/A from -3 to +3 (negative reverses Disc B, 0 holds it still); golden ratio drift mode for never-repeating phase
 - Trail blur and motion controls
 
 **Fabrication mode**
@@ -33,6 +33,9 @@ Built for designing laser-cut acrylic discs that mount on a shared axis and spin
 - Structural rims: outer, inner, and mid-disc solid rings
 - One-piece connectivity validation: flood-fills the rasterised plate from the hub outward and drops any island not attached, so the exported file is always one connected part
 - Drop preview overlay: shows in red exactly what would be excluded on export
+
+**Interface**
+- Light and dark theme: follows the system setting until you pick one with the header button, then remembers it
 
 **Export**
 - Per-disc SVG and DXF (AC1015, mm, LWPOLYLINE)
