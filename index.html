@@ -342,7 +342,7 @@ const P = {
     blend:'multiply', bg:'#faf6ec', colA:'#1f6f6b', colB:'#d97757',
     intensity:1.0, detune:1, link:true, envelope:0.98, trail:0.0,
     showA:true, showB:true, bore:8,
-    mirrorB:false, mirrorAxis:'h',
+    mirrorB:true, mirrorAxis:'h',
     wedge:false, wedgeDeg:90, wedgeCount:2, wedgeOffset:0, wedgeMirror:false,
     machine:true, mfgView:true, invert:true, discOpaque:false, material:'acrylic', kerf:0.15,
     featW:2, minWeb:1.5, role:'slot', hubSolid:16, onePiece:true, dropPreview:false,
@@ -1213,12 +1213,12 @@ const PRESETS={
        A:{prim:'maurer',mK:6,mD:31,mPts:720}},
   shimmer:{g:{blend:'screen',bg:'#0c0c12',colA:'#7fd0a0',colB:'#c89bff',ratio:1,drift:true,counter:true,intensity:1,detune:0,link:true,envelope:0.55,lineWeight:0.5,trail:0.4},
        A:{prim:'phyllo',phCount:700,phAngle:137.507,phDot:1.1,phDash:true}},
-  // Bold sharp-cornered pinwheel. Uses the chevron engine: seven arms that spiral out (cSweep)
-  // and break at hard teeth (cTeeth) a sine could never make. detune:0 keeps both discs identical
-  // for a clean counter-rotating swirl; set detune:1 to make the arms slowly travel. Keep
-  // intensity 1.0 so round(cN*i) stays on seven arms.
+  // Bold sharp-cornered pinwheel. Uses the chevron engine: twelve arms that spiral out (cSweep)
+  // and break at one hard corner (cTeeth) a sine could never make. detune:0 keeps both discs
+  // identical for a clean counter-rotating swirl; set detune:1 to make the arms slowly travel.
+  // Keep intensity 1.0 so round(cN*i) stays on twelve arms.
   vortex:{g:{blend:'multiply',bg:'#f2efe6',colA:'#273043',colB:'#8c3d2b',ratio:1,drift:false,counter:true,intensity:1.0,detune:0,link:true,envelope:0.9,lineWeight:0.9,trail:0},
-       A:{prim:'chevron',cN:7,cSweep:65,cTeeth:2,cAmp:18}}
+       A:{prim:'chevron',cN:12,cSweep:50,cTeeth:1,cAmp:32}}
 };
 function applyPreset(name){
   const pr=PRESETS[name]; if(!pr) return;
