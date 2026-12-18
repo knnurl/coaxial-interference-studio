@@ -11,7 +11,9 @@ Built for designing laser-cut acrylic discs that mount on a shared axis and spin
 ## Features
 
 **Pattern engine**
-- Five base generators: Superformula rings, Harmonic grating, Spiral, Maurer rose, Phyllotaxis field
+- Six base generators: Superformula rings, Harmonic grating, Chevron swirl, Spiral, Maurer rose, Phyllotaxis field
+- Chevron swirl: spiralling arms broken by sharp triangle-wave teeth, for hard-cornered pinwheels a sine grating can't make
+- Six presets in the header: Zen Pulse, Moire Bloom, Stargate, Lace Web, Shimmer and Vortex (a bold seven-arm chevron pinwheel)
 - Per-disc tuning with 10+ parameters each
 - Linked mode mirrors Disc A into Disc B with a detune offset for travelling moire
 - Independent mode lets each disc carry a different pattern
