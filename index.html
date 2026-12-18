@@ -162,6 +162,7 @@ canvas{display:block; border-radius:14px}
       <option value="stargate">Stargate</option>
       <option value="lace">Lace Web</option>
       <option value="shimmer">Shimmer</option>
+      <option value="vortex">Vortex</option>
     </select>
   </div>
   <div class="topgroup">
@@ -313,6 +314,7 @@ const P = {
   },
   A:{ prim:'superformula',
     hN:7, hWaves:2, hAmp:14,
+    cN:7, cSweep:65, cTeeth:2, cAmp:18,
     sfRings:9, sfM:6, sfN1:1.0, sfN2:1.4, sfN3:1.4, sfDeform:0.55, sfTwist:4,
     mK:5, mD:29, mPts:540, mScale:1,
     spArms:3, spB:6, spType:'arch', spHand:1,
@@ -320,6 +322,7 @@ const P = {
   },
   B:{ prim:'superformula',
     hN:7, hWaves:2, hAmp:14,
+    cN:7, cSweep:65, cTeeth:2, cAmp:18,
     sfRings:9, sfM:6, sfN1:1.0, sfN2:1.4, sfN3:1.4, sfDeform:0.55, sfTwist:-4,
     mK:5, mD:29, mPts:540, mScale:1,
     spArms:3, spB:6, spType:'arch', spHand:-1,
@@ -332,6 +335,27 @@ let randUndo = null;
 
 // ---------- geometry primitives (disc frame, mm, centred at 0) ----------
 // each returns array of polylines; each polyline = array of [x,y]
+
+// Chevron swirl: sharp-cornered sibling of the harmonic grating. Each arm spirals out (cSweep
+// degrees of lean) while a triangle wave adds cTeeth hard corners. Unlike sin, the triangle
+// gives genuine points. Vertices land exactly on the tooth peaks so the corners stay sharp.
+function genChevron(d, hub, R, intensity){
+  const N=Math.max(2,Math.round(d.cN*intensity));
+  const teeth=Math.max(1,Math.round(d.cTeeth));
+  const amp=d.cAmp*Math.PI/180, sweep=d.cSweep*Math.PI/180;
+  const S=Math.max(8, teeth*8), out=[];
+  const tri=(x)=>{ x=x-Math.floor(x); return 4*Math.abs(x-0.5)-1; };
+  for(let k=0;k<N;k++){
+    const base=2*Math.PI*k/N, p=[];
+    for(let i=0;i<=S;i++){
+      const t=i/S, r=hub+(R-hub)*t;
+      const ang=base+sweep*t+amp*tri(teeth*t);
+      p.push([r*Math.cos(ang), r*Math.sin(ang)]);
+    }
+    out.push(p);
+  }
+  return out;
+}
 
 function genHarmonic(d, hub, R, intensity){
   const N=Math.max(2,Math.round(d.hN*intensity));
@@ -446,6 +470,7 @@ function genPhyllo(d, hub, R, intensity){
 function genByPrim(d, hub, R, intensity){
   switch(d.prim){
     case 'harmonic': return genHarmonic(d,hub,R,intensity);
+    case 'chevron': return genChevron(d,hub,R,intensity);
     case 'superformula': return genSuperformula(d,hub,R,intensity);
     case 'maurer': return genMaurer(d,hub,R,intensity);
     case 'spiral': return genSpiral(d,hub,R,intensity);
@@ -455,7 +480,7 @@ function genByPrim(d, hub, R, intensity){
 }
 
 // primary integer order per primitive, for detune
-const PRIM_PRIMARY={harmonic:'hN', superformula:'sfM', maurer:'mK', spiral:'spArms', phyllo:'phCount'};
+const PRIM_PRIMARY={harmonic:'hN', chevron:'cN', superformula:'sfM', maurer:'mK', spiral:'spArms', phyllo:'phCount'};
 
 function discParams(side){
   if(side==='A') return P.A;
@@ -857,7 +882,7 @@ function updateStatus(){
 }
 
 // ---------- UI schema ----------
-const PRIMS=[['superformula','Superformula rings'],['harmonic','Harmonic grating'],['spiral','Spiral'],['maurer','Maurer rose web'],['phyllo','Phyllotaxis field']];
+const PRIMS=[['superformula','Superformula rings'],['harmonic','Harmonic grating'],['chevron','Chevron swirl'],['spiral','Spiral'],['maurer','Maurer rose web'],['phyllo','Phyllotaxis field']];
 function ifPrim(side,prim){ return ()=> P[side].prim===prim && (side==='A' || !P.g.link); }
 function showB(){ return ()=> !P.g.link; }
 
@@ -878,6 +903,10 @@ const SCHEMA=[
    {scope:'A',key:'hN',label:'Spokes',type:'range',min:2,max:48,step:1,rebuild:true,showIf:ifPrim('A','harmonic')},
    {scope:'A',key:'hWaves',label:'Radial waves',type:'range',min:0,max:8,step:0.5,rebuild:true,showIf:ifPrim('A','harmonic')},
    {scope:'A',key:'hAmp',label:'Wave amplitude',type:'range',min:0,max:60,step:1,unit:'deg',rebuild:true,showIf:ifPrim('A','harmonic')},
+   {scope:'A',key:'cN',label:'Arms',type:'range',min:2,max:24,step:1,rebuild:true,showIf:ifPrim('A','chevron')},
+   {scope:'A',key:'cSweep',label:'Arm sweep',type:'range',min:0,max:160,step:5,unit:'deg',rebuild:true,showIf:ifPrim('A','chevron')},
+   {scope:'A',key:'cTeeth',label:'Teeth (corners)',type:'range',min:1,max:8,step:1,rebuild:true,showIf:ifPrim('A','chevron')},
+   {scope:'A',key:'cAmp',label:'Tooth amplitude',type:'range',min:0,max:50,step:1,unit:'deg',rebuild:true,showIf:ifPrim('A','chevron')},
    {scope:'A',key:'sfRings',label:'Rings',type:'range',min:1,max:30,step:1,rebuild:true,showIf:ifPrim('A','superformula')},
    {scope:'A',key:'sfM',label:'Symmetry m',type:'range',min:0,max:18,step:1,rebuild:true,showIf:ifPrim('A','superformula')},
    {scope:'A',key:'sfN1',label:'n1 (sharpness)',type:'range',min:0.2,max:6,step:0.1,rebuild:true,showIf:ifPrim('A','superformula')},
@@ -907,6 +936,10 @@ const SCHEMA=[
    {scope:'B',key:'sfM',label:'Symmetry m',type:'range',min:0,max:18,step:1,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='superformula'},
    {scope:'B',key:'sfDeform',label:'Deform',type:'range',min:0,max:1,step:0.02,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='superformula'},
    {scope:'B',key:'hN',label:'Spokes',type:'range',min:2,max:48,step:1,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='harmonic'},
+   {scope:'B',key:'cN',label:'Arms',type:'range',min:2,max:24,step:1,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='chevron'},
+   {scope:'B',key:'cSweep',label:'Arm sweep',type:'range',min:0,max:160,step:5,unit:'deg',rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='chevron'},
+   {scope:'B',key:'cTeeth',label:'Teeth (corners)',type:'range',min:1,max:8,step:1,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='chevron'},
+   {scope:'B',key:'cAmp',label:'Tooth amplitude',type:'range',min:0,max:50,step:1,unit:'deg',rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='chevron'},
    {scope:'B',key:'spArms',label:'Arms',type:'range',min:1,max:24,step:1,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='spiral'},
    {scope:'B',key:'spHand',label:'Handedness',type:'btnpair',off:'CW',on:'CCW',rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='spiral'},
    {scope:'B',key:'mK',label:'Petals k',type:'range',min:1,max:18,step:1,rebuild:true,showIf:()=>!P.g.link&&P.B.prim==='maurer'},
@@ -1138,7 +1171,13 @@ const PRESETS={
   lace:{g:{blend:'multiply',bg:'#f7f4ec',colA:'#3a3a55',colB:'#b8543f',ratio:1,drift:true,counter:true,intensity:1,detune:0,link:true,envelope:0.7,lineWeight:0.35,trail:0},
        A:{prim:'maurer',mK:6,mD:31,mPts:720}},
   shimmer:{g:{blend:'screen',bg:'#0c0c12',colA:'#7fd0a0',colB:'#c89bff',ratio:1,drift:true,counter:true,intensity:1,detune:0,link:true,envelope:0.55,lineWeight:0.5,trail:0.4},
-       A:{prim:'phyllo',phCount:700,phAngle:137.507,phDot:1.1,phDash:true}}
+       A:{prim:'phyllo',phCount:700,phAngle:137.507,phDot:1.1,phDash:true}},
+  // Bold sharp-cornered pinwheel. Uses the chevron engine: seven arms that spiral out (cSweep)
+  // and break at hard teeth (cTeeth) a sine could never make. detune:0 keeps both discs identical
+  // for a clean counter-rotating swirl; set detune:1 to make the arms slowly travel. Keep
+  // intensity 1.0 so round(cN*i) stays on seven arms.
+  vortex:{g:{blend:'multiply',bg:'#f2efe6',colA:'#273043',colB:'#8c3d2b',ratio:1,drift:false,counter:true,intensity:1.0,detune:0,link:true,envelope:0.9,lineWeight:0.9,trail:0},
+       A:{prim:'chevron',cN:7,cSweep:65,cTeeth:2,cAmp:18}}
 };
 function applyPreset(name){
   const pr=PRESETS[name]; if(!pr) return;
